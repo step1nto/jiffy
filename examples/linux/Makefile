@@ -10,7 +10,7 @@ ONNDORI_PATHROOT := ../../src
 
 C_SOURCES := 
 C_SOURCES += example.c 
-C_SOURCES += $(ONNDORI_PATHROOT)/Onndori.c
+C_SOURCES += $(ONNDORI_PATHROOT)/ondri.c
 
 C_INCLUDES := 
 C_INCLUDES += -I$(CURDIR)

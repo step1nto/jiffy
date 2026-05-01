@@ -29,70 +29,65 @@
 以下代码展示了 `example.c` 中的关键使用部分：
 
 ```c
-#include "Onndori.h"
+#include "ondri.h"
 #include <stdio.h>
 #include <sys/time.h>
 #include <unistd.h>
 
-// 平台相关的时间获取函数
-uint64_t GetPlatformTicks(void) {
-    struct timeval tTime = {0};
-    gettimeofday(&tTime, NULL);
-    return tTime.tv_sec * 1000 + tTime.tv_usec / 1000; // 毫秒级时间
+/* 平台相关的时间获取函数 */
+uint64_t GetPlatformTicks(void)
+{
+	struct timeval tv;
+
+	gettimeofday(&tv, NULL);
+	return tv.tv_sec * 1000 + tv.tv_usec / 1000; /* 毫秒级时间 */
 }
 
-// 定时器回调函数
-void TimCallback(OnndoriTimer_st *pTimer, void *pUserData)
+/* 定时器回调函数 */
+void TimerCallback(struct ondri_timer *timer, void *user_data)
 {
-    static int iTim7 = 0;
+	static int tim7_cnt;
 
-    printf("Timer %s fired at %lu s \n", (const char *)(pUserData), GetPlatformTicks());
-    
-    switch (*(const char *)pUserData)
-    {
-        case '7':
-            iTim7 += 1;
-            if (iTim7 >= 10)
-            {
-                Onndori_Stop(pTimer);
-                printf("Tim7 Stopped %d\n", iTim7);
-            }
-            break;
+	printf("Timer %s fired at %lu s\n", (const char *)user_data, GetPlatformTicks());
 
-        case '8':
-            printf("Tim8 Stopped\n");
-            break;
-        
-        default:
-            break;
-    }
-
+	switch (*(const char *)user_data) {
+	case '7':
+		tim7_cnt++;
+		if (tim7_cnt >= 10) {
+			ondri_stop(timer);
+			printf("Tim7 Stopped %d\n", tim7_cnt);
+		}
+		break;
+	case '8':
+		printf("Tim8 Stopped\n");
+		break;
+	default:
+		break;
+	}
 }
 
-int main() 
+int main(void)
 {
-    OnndoriTimer_st tTim6;
-    OnndoriTimer_st tTim7;
-    OnndoriTimer_st tTim8;
+	struct ondri_timer t6;
+	struct ondri_timer t7;
+	struct ondri_timer t8;
 
-    // 初始化
-    Onndori_Init();
+	/* 初始化 */
+	ondri_init();
 
-    // 设置时间获取函数
-    Onndori_SetTick(GetPlatformTicks);
+	/* 设置时间获取函数 */
+	ondri_set_tick(GetPlatformTicks);
 
-    // 启动定时器
-    Onndori_Start(&tTim6, ONNODORI_PERIODIC,  200, TimCallback, "6"); /* 周期触发 */
-    Onndori_Start(&tTim7, ONNODORI_PERIODIC,  100, TimCallback, "7"); /* 周期触发 */
-    Onndori_Start(&tTim8, ONNODORI_ONESHOT,  1200, TimCallback, "8"); /* 单次触发 */
+	/* 启动定时器 */
+	ondri_start(&t6, ONDRI_TYPE_PERIODIC,  200, TimerCallback, "6"); /* 周期触发 */
+	ondri_start(&t7, ONDRI_TYPE_PERIODIC,  100, TimerCallback, "7"); /* 周期触发 */
+	ondri_start(&t8, ONDRI_TYPE_ONESHOT,  1200, TimerCallback, "8"); /* 单次触发 */
 
-    // 主循环
-    while (1) 
-    {
-        usleep(Onndori_Yield() * 1000);
-    }
+	/* 主循环 */
+	while (1)
+		usleep(ondri_yield() * 1000);
 
-    return 0;
+	return 0;
 }
 ```
 

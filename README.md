@@ -32,70 +32,65 @@ This project is inspired by [MultiTimer](https://github.com/0x1abin/MultiTimer) 
 Below is an excerpt from `example.c` demonstrating important parts of the timer usage:
 
 ```c
-#include "Onndori.h"
+#include "ondri.h"
 #include <stdio.h>
 #include <sys/time.h>
 #include <unistd.h>
 
-// Platform-specific tick function
-uint64_t GetPlatformTicks(void) {
-    struct timeval tTime = {0};
-    gettimeofday(&tTime, NULL);
-    return tTime.tv_sec * 1000 + tTime.tv_usec / 1000; // Milliseconds
+/* Platform-specific tick function */
+uint64_t GetPlatformTicks(void)
+{
+	struct timeval tv;
+
+	gettimeofday(&tv, NULL);
+	return tv.tv_sec * 1000 + tv.tv_usec / 1000; /* Milliseconds */
 }
 
-// Timer callback function
-void TimCallback(OnndoriTimer_st *pTimer, void *pUserData)
+/* Timer callback function */
+void TimerCallback(struct ondri_timer *timer, void *user_data)
 {
-    static int iTim7 = 0;
+	static int tim7_cnt;
 
-    printf("Timer %s fired at %lu s \n", (const char *)(pUserData), GetPlatformTicks());
-    
-    switch (*(const char *)pUserData)
-    {
-        case '7':
-            iTim7 += 1;
-            if (iTim7 >= 10)
-            {
-                Onndori_Stop(pTimer);
-                printf("Tim7 Stopped %d\n", iTim7);
-            }
-            break;
+	printf("Timer %s fired at %lu s\n", (const char *)user_data, GetPlatformTicks());
 
-        case '8':
-            printf("Tim8 Stopped\n");
-            break;
-        
-        default:
-            break;
-    }
-
+	switch (*(const char *)user_data) {
+	case '7':
+		tim7_cnt++;
+		if (tim7_cnt >= 10) {
+			ondri_stop(timer);
+			printf("Tim7 Stopped %d\n", tim7_cnt);
+		}
+		break;
+	case '8':
+		printf("Tim8 Stopped\n");
+		break;
+	default:
+		break;
+	}
 }
 
-int main() 
+int main(void)
 {
-    OnndoriTimer_st tTim6;
-    OnndoriTimer_st tTim7;
-    OnndoriTimer_st tTim8;
+	struct ondri_timer t6;
+	struct ondri_timer t7;
+	struct ondri_timer t8;
 
-    // Initialize the timer library
-    Onndori_Init();
+	/* Initialize the timer library */
+	ondri_init();
 
-    // Set the tick provider
-    Onndori_SetTick(GetPlatformTicks);
+	/* Set the tick provider */
+	ondri_set_tick(GetPlatformTicks);
 
-    // Start timers
-    Onndori_Start(&tTim6, ONNODORI_PERIODIC,  200, TimCallback, "6"); /* Periodic */
-    Onndori_Start(&tTim7, ONNODORI_PERIODIC,  100, TimCallback, "7"); /* Periodic */
-    Onndori_Start(&tTim8, ONNODORI_ONESHOT,  1200, TimCallback, "8"); /* One-shot */
+	/* Start timers */
+	ondri_start(&t6, ONDRI_TYPE_PERIODIC,  200, TimerCallback, "6"); /* Periodic */
+	ondri_start(&t7, ONDRI_TYPE_PERIODIC,  100, TimerCallback, "7"); /* Periodic */
+	ondri_start(&t8, ONDRI_TYPE_ONESHOT,  1200, TimerCallback, "8"); /* One-shot */
 
-    // Main loop
-    while (1) 
-    {
-        usleep(Onndori_Yield() * 1000);
-    }
+	/* Main loop */
+	while (1)
+		usleep(ondri_yield() * 1000);
 
-    return 0;
+	return 0;
 }
 
 ```

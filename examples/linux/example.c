@@ -1,88 +1,72 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <assert.h>
 #include <unistd.h>
 #include <string.h>
 #include <sys/time.h>
 
-#include "Onndori.h"
+#include "ondri.h"
 
-uint64_t GetPlatformTicks(void)
+static uint64_t get_platform_ticks(void)
 {
-#if defined(__linux__)
-    struct timeval tTime = {0};
-    gettimeofday(&tTime, NULL);
-    return tTime.tv_sec;
-    // return (uint64_t)tTime.tv_sec * 1000 + tTime.tv_usec / 1000;
-#else
-    return 0;
-#endif
+	struct timeval tv;
+
+	gettimeofday(&tv, NULL);
+	return (uint64_t)tv.tv_sec;
 }
 
-void TimCallback(OnndoriTimer_st *pTimer, void *pUserData)
+static void timer_callback(struct ondri_timer *timer, void *user_data)
 {
-    static int iTim7 = 0;
+	static int tim7_cnt;
 
-    printf("Timer %s fired at %lu s \n", (const char *)(pUserData), GetPlatformTicks());
-    
-    switch (*(const char *)pUserData)
-    {
-        case '7':
-        {
-            iTim7 += 1;
-            if (iTim7 >= 10)
-            {
-                Onndori_Stop(pTimer);
-                printf("Tim7 Stopped %d\n", iTim7);
-                return;
-            }
-            break;
-        }
+	printf("Timer %s fired at %lu s\n", (const char *)user_data, get_platform_ticks());
 
-        case '8':
-        {
-            printf("Tim8 Shoot \n");
-        }
-        
-        default:
-            break;
-    }
-
+	switch (*(const char *)user_data) {
+	case '7':
+		tim7_cnt++;
+		if (tim7_cnt >= 10) {
+			ondri_stop(timer);
+			printf("Tim7 Stopped %d\n", tim7_cnt);
+			return;
+		}
+		break;
+	case '8':
+		printf("Tim8 Shoot\n");
+		break;
+	default:
+		break;
+	}
 }
 
-int main()
+int main(void)
 {
-    OnndoriTimer_st tTim0;
-    OnndoriTimer_st tTim1;
-    OnndoriTimer_st tTim2;
-    OnndoriTimer_st tTim3;
-    OnndoriTimer_st tTim4;
-    OnndoriTimer_st tTim5;
-    OnndoriTimer_st tTim6;
-    OnndoriTimer_st tTim7;
-    OnndoriTimer_st tTim8;
-    OnndoriTimer_st tTim9;
+	struct ondri_timer t0;
+	struct ondri_timer t1;
+	struct ondri_timer t2;
+	struct ondri_timer t3;
+	struct ondri_timer t4;
+	struct ondri_timer t5;
+	struct ondri_timer t6;
+	struct ondri_timer t7;
+	struct ondri_timer t8;
+	struct ondri_timer t9;
 
-    Onndori_Init();
-    Onndori_SetTick(GetPlatformTicks);
+	ondri_init();
+	ondri_set_tick(get_platform_ticks);
 
-    Onndori_Start(&tTim0, ONNODORI_PERIODIC,    9, TimCallback, "0");
-    Onndori_Start(&tTim1, ONNODORI_PERIODIC,    3, TimCallback, "1");
-    Onndori_Start(&tTim2, ONNODORI_PERIODIC,    5, TimCallback, "2");
-    Onndori_Start(&tTim3, ONNODORI_ONESHOT,     7, TimCallback, "3");
-    Onndori_Start(&tTim4, ONNODORI_PERIODIC,    5, TimCallback, "4");
-    Onndori_Start(&tTim5, ONNODORI_PERIODIC,    6, TimCallback, "5");
-    Onndori_Start(&tTim6, ONNODORI_PERIODIC,    2, TimCallback, "6");
-    Onndori_Start(&tTim7, ONNODORI_PERIODIC,    1, TimCallback, "7");
-    Onndori_Start(&tTim8, ONNODORI_ONESHOT,    12, TimCallback, "8");
-    Onndori_Start(&tTim9, ONNODORI_PERIODIC,   10, TimCallback, "9");
+	ondri_start(&t0, ONDRI_TYPE_PERIODIC,  9, timer_callback, "0");
+	ondri_start(&t1, ONDRI_TYPE_PERIODIC,  3, timer_callback, "1");
+	ondri_start(&t2, ONDRI_TYPE_PERIODIC,  5, timer_callback, "2");
+	ondri_start(&t3, ONDRI_TYPE_ONESHOT,   7, timer_callback, "3");
+	ondri_start(&t4, ONDRI_TYPE_PERIODIC,  5, timer_callback, "4");
+	ondri_start(&t5, ONDRI_TYPE_PERIODIC,  6, timer_callback, "5");
+	ondri_start(&t6, ONDRI_TYPE_PERIODIC,  2, timer_callback, "6");
+	ondri_start(&t7, ONDRI_TYPE_PERIODIC,  1, timer_callback, "7");
+	ondri_start(&t8, ONDRI_TYPE_ONESHOT,  12, timer_callback, "8");
+	ondri_start(&t9, ONDRI_TYPE_PERIODIC, 10, timer_callback, "9");
 
-    while (1) 
-    {
-        sleep(Onndori_Yield());
-        // usleep(Onndori_Yield() * 1000);
-    }
-    
-    return 0;
+	while (1)
+		sleep(ondri_yield());
+
+	return 0;
 }
