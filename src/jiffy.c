@@ -4,24 +4,24 @@
 #if (JIFFY_USE_LOCK == 1)
 	#if defined(__linux__)
 		#include <pthread.h>
-		typedef pthread_mutex_t	    jiffy_lock_t;
-		#define jiffy_lock()	    pthread_mutex_lock(&s_lock)
-		#define jiffy_unlock()	    pthread_mutex_unlock(&s_lock)
-		#define jiffy_lock_init()   pthread_mutex_init(&s_lock, NULL)
+		typedef pthread_mutex_t	    jiffy_platform_lock_t;
+		#define jiffy_platform_lock()	    pthread_mutex_lock(&s_lock)
+		#define jiffy_platform_unlock()	    pthread_mutex_unlock(&s_lock)
+		#define jiffy_platform_lock_init()   pthread_mutex_init(&s_lock, NULL)
 	#elif defined(USE_FREERTOS)
 		/* TODO */
 	#else
-		typedef volatile uint32_t   jiffy_lock_t;
-		#define jiffy_lock()	    do { s_lock = 1; } while (0)
-		#define jiffy_unlock()	    do { s_lock = 0; } while (0)
-		#define jiffy_lock_init()   do { s_lock = 1; } while (0)
+		typedef volatile uint32_t   jiffy_platform_lock_t;
+		#define jiffy_platform_lock()	    do { s_lock = 1; } while (0)
+		#define jiffy_platform_unlock()	    do { s_lock = 0; } while (0)
+		#define jiffy_platform_lock_init()   do { s_lock = 1; } while (0)
 	#endif
 
-	static jiffy_lock_t s_lock;
+	static jiffy_platform_lock_t s_lock;
 #else
-	#define jiffy_lock()
-	#define jiffy_unlock()
-	#define jiffy_lock_init()
+	#define jiffy_platform_lock()
+	#define jiffy_platform_unlock()
+	#define jiffy_platform_lock_init()
 #endif
 
 static struct jiffy_timer *s_list;
@@ -53,7 +53,7 @@ static void insert_timer(struct jiffy_timer *timer)
 
 int jiffy_init(void)
 {
-	jiffy_lock_init();
+	jiffy_platform_lock_init();
 	return 0;
 }
 
@@ -63,7 +63,7 @@ int jiffy_start(struct jiffy_timer *timer, enum jiffy_type type, uint64_t time,
 	if (!timer || !time || !callback)
 		return -1;
 
-	jiffy_lock();
+	jiffy_platform_lock();
 	remove_timer(timer);
 	timer->type = type;
 	timer->interval = time;
@@ -72,7 +72,7 @@ int jiffy_start(struct jiffy_timer *timer, enum jiffy_type type, uint64_t time,
 	timer->cb.callback = callback;
 	timer->cb.user_data = user_data;
 	insert_timer(timer);
-	jiffy_unlock();
+	jiffy_platform_unlock();
 	return 0;
 }
 
@@ -80,9 +80,9 @@ int jiffy_stop(struct jiffy_timer *timer)
 {
 	if (timer == NULL) return -1;
 
-	jiffy_lock();
+	jiffy_platform_lock();
 	remove_timer(timer);
-	jiffy_unlock();
+	jiffy_platform_unlock();
 	return 0;
 }
 
@@ -94,7 +94,7 @@ int jiffy_yield(void)
 
 	now = jiffy_platform_tick();
 
-	jiffy_lock();
+	jiffy_platform_lock();
 	/* find timers that need to be triggered */
 	while (s_list && now >= s_list->next_trigger) {
 		timer = s_list;
@@ -112,14 +112,14 @@ int jiffy_yield(void)
 			jiffy_callback_fn callback = timer->cb.callback;
 			void *user_data = timer->cb.user_data;
 
-			jiffy_unlock();
+			jiffy_platform_unlock();
 			callback(timer, user_data);
-			jiffy_lock();
+			jiffy_platform_lock();
 		}
 	}
 
 	timeout = s_list ? (int)(s_list->next_trigger - now) : 0;
-	jiffy_unlock();
+	jiffy_platform_unlock();
 
 	return timeout;
 }
