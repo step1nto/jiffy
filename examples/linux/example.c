@@ -7,7 +7,7 @@
 
 #include "jiffy.h"
 
-static uint64_t get_platform_ticks(void)
+uint64_t jiffy_platform_tick(void)
 {
 	struct timeval tv;
 
@@ -19,7 +19,7 @@ static void timer_callback(struct jiffy_timer *timer, void *user_data)
 {
 	static int tim7_cnt;
 
-	printf("Timer %s fired at %lu s\n", (const char *)user_data, get_platform_ticks());
+	printf("Timer %s fired at %lu s\n", (const char *)user_data, jiffy_platform_tick());
 
 	switch (*(const char *)user_data) {
 	case '7':
@@ -52,7 +52,6 @@ int main(void)
 	struct jiffy_timer t9;
 
 	jiffy_init();
-	jiffy_set_tick(get_platform_ticks);
 
 	jiffy_start(&t0, JIFFY_TYPE_PERIODIC,  9, timer_callback, "0");
 	jiffy_start(&t1, JIFFY_TYPE_PERIODIC,  3, timer_callback, "1");

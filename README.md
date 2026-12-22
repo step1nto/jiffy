@@ -17,7 +17,7 @@ This project is inspired by [MultiTimer](https://github.com/0x1abin/MultiTimer) 
   - Periodic: Fires repeatedly at a specified interval.
 - **Platform Support**:
   - Compatible with Linux, FreeRTOS, or bare-metal environments.
-  - Customizable tick function for system-specific timekeeping.
+  - External tick function `jiffy_platform_tick` for system-specific timekeeping.
 - **Thread Safety**:
   - Uses platform-specific locking mechanisms.
 - **Efficient Scheduling**:
@@ -38,7 +38,7 @@ Below is an excerpt from `example.c` demonstrating important parts of the timer 
 #include <unistd.h>
 
 /* Platform-specific tick function */
-uint64_t GetPlatformTicks(void)
+uint64_t jiffy_platform_tick(void)
 {
 	struct timeval tv;
 
@@ -51,7 +51,7 @@ void TimerCallback(struct jiffy_timer *timer, void *user_data)
 {
 	static int tim7_cnt;
 
-	printf("Timer %s fired at %lu s\n", (const char *)user_data, GetPlatformTicks());
+	printf("Timer %s fired at %lu s\n", (const char *)user_data, jiffy_platform_tick());
 
 	switch (*(const char *)user_data) {
 	case '7':
@@ -77,9 +77,6 @@ int main(void)
 
 	/* Initialize the timer library */
 	jiffy_init();
-
-	/* Set the tick provider */
-	jiffy_set_tick(GetPlatformTicks);
 
 	/* Start timers */
 	jiffy_start(&t6, JIFFY_TYPE_PERIODIC,  200, TimerCallback, "6"); /* Periodic */

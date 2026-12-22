@@ -14,7 +14,7 @@
   - **周期性触发 (Periodic)**: 定时器在指定的时间间隔内反复触发。
 - **跨平台支持**:
   - 兼容 Linux、FreeRTOS 或裸机（bare-metal）环境。
-  - 支持自定义时间获取函数以适配不同平台的时钟机制。
+  - 由平台提供 `jiffy_platform_tick` 函数以适配不同平台的时钟机制。
 - **线程安全**:
   - 使用平台相关的锁机制，适用于多线程环境。
 - **高效调度**:
@@ -35,7 +35,7 @@
 #include <unistd.h>
 
 /* 平台相关的时间获取函数 */
-uint64_t GetPlatformTicks(void)
+uint64_t jiffy_platform_tick(void)
 {
 	struct timeval tv;
 
@@ -48,7 +48,7 @@ void TimerCallback(struct jiffy_timer *timer, void *user_data)
 {
 	static int tim7_cnt;
 
-	printf("Timer %s fired at %lu s\n", (const char *)user_data, GetPlatformTicks());
+	printf("Timer %s fired at %lu s\n", (const char *)user_data, jiffy_platform_tick());
 
 	switch (*(const char *)user_data) {
 	case '7':
@@ -74,9 +74,6 @@ int main(void)
 
 	/* 初始化 */
 	jiffy_init();
-
-	/* 设置时间获取函数 */
-	jiffy_set_tick(GetPlatformTicks);
 
 	/* 启动定时器 */
 	jiffy_start(&t6, JIFFY_TYPE_PERIODIC,  200, TimerCallback, "6"); /* 周期触发 */

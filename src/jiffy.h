@@ -35,11 +35,11 @@ struct jiffy_timer {
 	} cb;
 };
 
-typedef uint64_t (*jiffy_tick_fn)(void);
 typedef void (*jiffy_callback_fn)(struct jiffy_timer *timer, void *user_data);
 
+extern uint64_t jiffy_platform_tick(void);
+
 int jiffy_init(void);
-int jiffy_set_tick(jiffy_tick_fn tick_fn);
 int jiffy_start(struct jiffy_timer *timer, enum jiffy_type type, uint64_t time,
 		jiffy_callback_fn callback, void *user_data);
 int jiffy_stop(struct jiffy_timer *timer);

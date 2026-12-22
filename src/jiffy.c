@@ -25,12 +25,6 @@
 #endif
 
 static struct jiffy_timer *s_list;
-static jiffy_tick_fn        s_tick_fn;
-
-static uint64_t get_ticks(void)
-{
-	return s_tick_fn ? s_tick_fn() : 0;
-}
 
 static void remove_timer(struct jiffy_timer *timer)
 {
@@ -63,26 +57,17 @@ int jiffy_init(void)
 	return 0;
 }
 
-int jiffy_set_tick(jiffy_tick_fn tick_fn)
-{
-	if (tick_fn) {
-		s_tick_fn = tick_fn;
-		return 0;
-	}
-	return -1;
-}
-
 int jiffy_start(struct jiffy_timer *timer, enum jiffy_type type, uint64_t time,
 		jiffy_callback_fn callback, void *user_data)
 {
-	if (!timer || !time || !callback || !s_tick_fn)
+	if (!timer || !time || !callback)
 		return -1;
 
 	jiffy_lock();
 	remove_timer(timer);
 	timer->type = type;
 	timer->interval = time;
-	timer->next_trigger = get_ticks() + time;
+	timer->next_trigger = jiffy_platform_tick() + time;
 	timer->stat = JIFFY_STAT_RUNNING;
 	timer->cb.callback = callback;
 	timer->cb.user_data = user_data;
@@ -107,10 +92,7 @@ int jiffy_yield(void)
 	int timeout;
 	struct jiffy_timer *timer;
 
-	if (!s_tick_fn)
-		return -1;
-
-	now = get_ticks();
+	now = jiffy_platform_tick();
 
 	jiffy_lock();
 	/* find timers that need to be triggered */
