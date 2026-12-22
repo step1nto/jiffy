@@ -1,12 +1,12 @@
 
-# **Onndori**
+# **Jiffy**
 
 [👉中文](README_zh-cn.md)
 
-**Onndori** is a lightweight and portable software timer library for embedded systems, supporting both one-shot and periodic timers. It is simple to integrate, platform-agnostic, and thread-safe.
+**Jiffy** is a lightweight and portable software timer library for embedded systems, supporting both one-shot and periodic timers. It is simple to integrate, platform-agnostic, and thread-safe.
 
 
-This project is inspired by [MultiTimer](https://github.com/0x1abin/MultiTimer) Project, and incorporates some self-perceived optimizations and improvements based on its core design. The Onndori component retains its lightweight and efficient structure while enhancing usability, portability, and certain platform-specific implementations.
+This project is inspired by [MultiTimer](https://github.com/0x1abin/MultiTimer) Project, and incorporates some self-perceived optimizations and improvements based on its core design. The Jiffy component retains its lightweight and efficient structure while enhancing usability, portability, and certain platform-specific implementations.
 
 ---
 
@@ -32,7 +32,7 @@ This project is inspired by [MultiTimer](https://github.com/0x1abin/MultiTimer) 
 Below is an excerpt from `example.c` demonstrating important parts of the timer usage:
 
 ```c
-#include "ondri.h"
+#include "jiffy.h"
 #include <stdio.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -47,7 +47,7 @@ uint64_t GetPlatformTicks(void)
 }
 
 /* Timer callback function */
-void TimerCallback(struct ondri_timer *timer, void *user_data)
+void TimerCallback(struct jiffy_timer *timer, void *user_data)
 {
 	static int tim7_cnt;
 
@@ -57,7 +57,7 @@ void TimerCallback(struct ondri_timer *timer, void *user_data)
 	case '7':
 		tim7_cnt++;
 		if (tim7_cnt >= 10) {
-			ondri_stop(timer);
+			jiffy_stop(timer);
 			printf("Tim7 Stopped %d\n", tim7_cnt);
 		}
 		break;
@@ -71,24 +71,24 @@ void TimerCallback(struct ondri_timer *timer, void *user_data)
 
 int main(void)
 {
-	struct ondri_timer t6;
-	struct ondri_timer t7;
-	struct ondri_timer t8;
+	struct jiffy_timer t6;
+	struct jiffy_timer t7;
+	struct jiffy_timer t8;
 
 	/* Initialize the timer library */
-	ondri_init();
+	jiffy_init();
 
 	/* Set the tick provider */
-	ondri_set_tick(GetPlatformTicks);
+	jiffy_set_tick(GetPlatformTicks);
 
 	/* Start timers */
-	ondri_start(&t6, ONDRI_TYPE_PERIODIC,  200, TimerCallback, "6"); /* Periodic */
-	ondri_start(&t7, ONDRI_TYPE_PERIODIC,  100, TimerCallback, "7"); /* Periodic */
-	ondri_start(&t8, ONDRI_TYPE_ONESHOT,  1200, TimerCallback, "8"); /* One-shot */
+	jiffy_start(&t6, JIFFY_TYPE_PERIODIC,  200, TimerCallback, "6"); /* Periodic */
+	jiffy_start(&t7, JIFFY_TYPE_PERIODIC,  100, TimerCallback, "7"); /* Periodic */
+	jiffy_start(&t8, JIFFY_TYPE_ONESHOT,  1200, TimerCallback, "8"); /* One-shot */
 
 	/* Main loop */
 	while (1)
-		usleep(ondri_yield() * 1000);
+		usleep(jiffy_yield() * 1000);
 
 	return 0;
 }

@@ -6,15 +6,15 @@ BUILD_DIR = build
 CC  ?= gcc
 SZ  ?= size
 
-ONNDORI_PATHROOT := ../../src
+JIFFY_PATHROOT := ../../src
 
 C_SOURCES := 
 C_SOURCES += example.c 
-C_SOURCES += $(ONNDORI_PATHROOT)/ondri.c
+C_SOURCES += $(JIFFY_PATHROOT)/jiffy.c
 
 C_INCLUDES := 
 C_INCLUDES += -I$(CURDIR)
-C_INCLUDES += -I$(ONNDORI_PATHROOT)
+C_INCLUDES += -I$(JIFFY_PATHROOT)
 
 CFLAGS := 
 CFLAGS += -Wall 

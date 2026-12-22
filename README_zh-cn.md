@@ -1,9 +1,9 @@
-### **Onndori**
+### **Jiffy**
 
-**Onndori** 是一个轻量级且可移植的软件定时器库，适用于嵌入式系统。它支持单次触发（one-shot）和周期性触发（periodic）定时器，设计简洁，易于集成，具备跨平台能力，并支持线程安全。
+**Jiffy** 是一个轻量级且可移植的软件定时器库，适用于嵌入式系统。它支持单次触发（one-shot）和周期性触发（periodic）定时器，设计简洁，易于集成，具备跨平台能力，并支持线程安全。
 
 
-本项目参考了 [MultiTimer](https://github.com/0x1abin/MultiTimer) 项目 的设计理念，并在此基础上进行了自认为的优化和改进。Onndori 组件保留了其轻量化和高效的核心特性，同时在可用性、可移植性以及某些平台特性实现上做出了增强。
+本项目参考了 [MultiTimer](https://github.com/0x1abin/MultiTimer) 项目 的设计理念，并在此基础上进行了自认为的优化和改进。Jiffy 组件保留了其轻量化和高效的核心特性，同时在可用性、可移植性以及某些平台特性实现上做出了增强。
 
 ---
 
@@ -29,7 +29,7 @@
 以下代码展示了 `example.c` 中的关键使用部分：
 
 ```c
-#include "ondri.h"
+#include "jiffy.h"
 #include <stdio.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -44,7 +44,7 @@ uint64_t GetPlatformTicks(void)
 }
 
 /* 定时器回调函数 */
-void TimerCallback(struct ondri_timer *timer, void *user_data)
+void TimerCallback(struct jiffy_timer *timer, void *user_data)
 {
 	static int tim7_cnt;
 
@@ -54,7 +54,7 @@ void TimerCallback(struct ondri_timer *timer, void *user_data)
 	case '7':
 		tim7_cnt++;
 		if (tim7_cnt >= 10) {
-			ondri_stop(timer);
+			jiffy_stop(timer);
 			printf("Tim7 Stopped %d\n", tim7_cnt);
 		}
 		break;
@@ -68,24 +68,24 @@ void TimerCallback(struct ondri_timer *timer, void *user_data)
 
 int main(void)
 {
-	struct ondri_timer t6;
-	struct ondri_timer t7;
-	struct ondri_timer t8;
+	struct jiffy_timer t6;
+	struct jiffy_timer t7;
+	struct jiffy_timer t8;
 
 	/* 初始化 */
-	ondri_init();
+	jiffy_init();
 
 	/* 设置时间获取函数 */
-	ondri_set_tick(GetPlatformTicks);
+	jiffy_set_tick(GetPlatformTicks);
 
 	/* 启动定时器 */
-	ondri_start(&t6, ONDRI_TYPE_PERIODIC,  200, TimerCallback, "6"); /* 周期触发 */
-	ondri_start(&t7, ONDRI_TYPE_PERIODIC,  100, TimerCallback, "7"); /* 周期触发 */
-	ondri_start(&t8, ONDRI_TYPE_ONESHOT,  1200, TimerCallback, "8"); /* 单次触发 */
+	jiffy_start(&t6, JIFFY_TYPE_PERIODIC,  200, TimerCallback, "6"); /* 周期触发 */
+	jiffy_start(&t7, JIFFY_TYPE_PERIODIC,  100, TimerCallback, "7"); /* 周期触发 */
+	jiffy_start(&t8, JIFFY_TYPE_ONESHOT,  1200, TimerCallback, "8"); /* 单次触发 */
 
 	/* 主循环 */
 	while (1)
-		usleep(ondri_yield() * 1000);
+		usleep(jiffy_yield() * 1000);
 
 	return 0;
 }
